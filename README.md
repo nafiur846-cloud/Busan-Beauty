@@ -28,7 +28,7 @@ The spreadsheet named **Busan Beauty Store Data** is created in the Google accou
 
 ## Before accepting real orders
 - Replace the demo product images and sample products.
-- Replace the manual payment instructions in `Index.html` with your verified payment number and exact instructions.
+- Replace the manual payment instructions in index.html with your verified payment number and exact instructions.
 - The payment fields only record a sender number and transaction ID; they do NOT automatically verify a payment.
 - Test orders and delivery charges yourself before launch.
 - Keep your admin PIN private. Anyone with the public storefront can place an order.
