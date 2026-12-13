@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{--orange:#f36b21;--orange-dark:#d94f0b;--cream:#fff7f1;--ink:#292524;--muted:#777;--line:#eee}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fafafa}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}
+    .top{background:#fff1e7;color:#8b3b12;text-align:center;padding:8px 12px;font-size:13px}
+    header{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0000000b}
+    .head{max-width:1180px;margin:auto;padding:14px 18px;display:flex;gap:18px;align-items:center}
+    .logo{font-weight:900;font-size:25px;color:var(--orange);white-space:nowrap}.logo span{color:#333}
+    .search{display:flex;flex:1}.search input{width:100%;padding:12px 14px;border:1px solid #eee;border-radius:8px 0 0 8px;outline:none}
+    .search button,.primary{background:var(--orange);color:#fff;border:0;padding:12px 18px;border-radius:0 8px 8px 0;font-weight:700}
+    .cartBtn{background:#fff;border:1px solid #f2c2a5;border-radius:8px;padding:11px 13px;color:#b94b12;font-weight:700}
+    main{max-width:1180px;margin:22px auto;padding:0 18px}
+    .hero{background:linear-gradient(110deg,#fff0e5,#ffd0ad);border-radius:16px;padding:30px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden}
+    .hero h1{font-size:clamp(27px,5vw,44px);margin:0 0 10px;color:#8e390d}.hero p{margin:0 0 18px;color:#6c4a38}
+    .hero .primary{border-radius:8px}.heroArt{font-size:72px}
+    .sectionHead{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}.sectionHead h2{font-size:21px;margin:0}
+    .categories{display:flex;gap:9px;overflow:auto;padding-bottom:5px}.chip{border:1px solid #f3d4c1;background:white;padding:9px 14px;border-radius:22px;white-space:nowrap;color:#79401f}.chip.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+    .card{background:#fff;border:1px solid #f0eeee;border-radius:12px;overflow:hidden;transition:.15s}.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0000000b}
+    .photo{height:190px;background:#fff4ed;display:flex;align-items:center;justify-content:center}.photo img{width:100%;height:100%;object-fit:cover}
+    .info{padding:12px}.category{font-size:11px;color:#a65b2f;text-transform:uppercase}.name{font-size:14px;line-height:1.4;min-height:40px;margin:5px 0}
+    .price{font-weight:800;color:#d95012;font-size:18px}.old{font-size:12px;color:#999;text-decoration:line-through;margin-left:6px}
+    .add{width:100%;margin-top:10px;border:0;border-radius:7px;padding:10px;background:#fff0e6;color:#c54c0b;font-weight:700}
+    .empty{background:#fff;padding:30px;text-align:center;border-radius:12px;color:#777}
+    .overlay{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}
+    .modal{background:#fff;border-radius:14px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px}
+    .modalHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modalHead h2{margin:0;font-size:21px}
+    .close{border:0;background:#f4f4f4;border-radius:50%;width:32px;height:32px;font-size:20px}
+    .field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+    .field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #ddd;border-radius:7px}
+    .field textarea{min-height:75px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .full{width:100%;border-radius:8px;margin-top:10px}.cartLine{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:10px 0}
+    .qty button{border:1px solid #ddd;background:#fff;border-radius:5px;padding:3px 8px}.totals{margin:14px 0;line-height:1.9}.totals strong{float:right}
+    .notice{padding:10px;border-radius:8px;background:#fff4e9;color:#8a421b;font-size:13px;margin:10px 0}
+    .footer{text-align:center;color:#888;font-size:12px;padding:35px 15px}
+    .adminLink{color:#999;text-decoration:underline;cursor:pointer}
+    .orderCard{border:1px solid #eee;border-radius:9px;padding:12px;margin:10px 0;font-size:13px}
+    .statusSelect{padding:7px;border:1px solid #ddd;border-radius:6px}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:165px}}
+    @media(max-width:600px){.head{flex-wrap:wrap;gap:10px}.logo{font-size:22px}.search{order:3;flex-basis:100%}.hero{padding:22px}.heroArt{font-size:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:145px}main{padding:0 12px}.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="top">Welcome to Busan Beauty · Beauty, care & everyday essentials</div>
+  <header><div class="head">
+    <div class="logo">busan <span>beauty</span></div>
+    <div class="search"><input id="search" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
+    <button class="cartBtn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+  </div></header>
+
+  <main>
+    <section class="hero">
+      <div><h1>Feel good. Look beautiful.</h1><p>Discover your everyday beauty essentials at Busan Beauty.</p><button class="primary" onclick="document.getElementById('productsTitle').scrollIntoView({behavior:'smooth'})">Shop Now</button></div>
+      <div class="heroArt">🧴 ✨</div>
+    </section>
+    <div class="sectionHead"><h2>Shop by category</h2></div>
+    <div class="categories" id="categories"></div>
+    <div class="sectionHead" id="productsTitle"><h2>Featured products</h2><span id="productCount" style="font-size:12px;color:#888"></span></div>
+    <div class="grid" id="products"><div class="empty">Loading products...</div></div>
+  </main>
+
+  <div class="footer">© <span id="year"></span> Busan Beauty · All prices in Bangladeshi Taka (৳)<br><br><span class="adminLink" onclick="openAdmin()">Admin</span></div>
+
+  <div class="overlay" id="cartOverlay" onclick="outsideClose(event,'cartOverlay')"><div class="modal">
+    <div class="modalHead"><h2>Your shopping cart</h2><button class="close" onclick="closeModal('cartOverlay')">×</button></div>
+    <div id="cartContents"></div>
+    <button class="primary full" onclick="openCheckout()">Proceed to checkout</button>
+  </div></div>
+
+  <div class="overlay" id="checkoutOverlay" onclick="outsideClose(event,'checkoutOverlay')"><div class="modal">
+    <div class="modalHead"><h2>Checkout</h2><button class="close" onclick="closeModal('checkoutOverlay')">×</button></div>
+    <div class="notice">Delivery fee ৳80. Free delivery on orders of ৳2,000 or more.</div>
+    <form id="checkoutForm" onsubmit="placeOrder(event)">
+      <div class="field"><label>Full name *</label><input name="name" required maxlength="80"></div>
+      <div class="field"><label>Mobile number *</label><input name="phone" required placeholder="01XXXXXXXXX"></div>
+      <div class="field"><label>Full delivery address *</label><textarea name="address" required placeholder="House, road, area, upazila, district"></textarea></div>
+      <div class="field"><label>Payment method *</label><select name="payment" id="payment" onchange="togglePaymentFields()"><option>Cash on Delivery</option><option value="bKash">bKash (Manual)</option><option value="Nagad">Nagad (Manual)</option><option value="Rocket">Rocket (Manual)</option></select></div>
+      <div id="mobilePaymentFields" style="display:none">
+        <div class="notice">Send the total amount to our official merchant/personal payment number, then enter the sender number and transaction ID. Replace the demo payment number in the page code before publishing.</div>
+        <div class="field"><label>Payment number used *</label><input name="paymentNumber" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label>Transaction ID *</label><input name="transactionId" placeholder="Enter transaction ID"></div>
+      </div>
+      <div id="checkoutSummary" class="totals"></div>
+      <button class="primary full" id="placeOrderBtn" type="submit">Place order</button>
+    </form>
+  </div></div>
+
+  <div class="overlay" id="successOverlay"><div class="modal" style="text-align:center">
+    <div style="font-size:48px">🎉</div><h2>Thank you for your order!</h2><p id="successText"></p><button class="primary full" onclick="closeModal('successOverlay')">Continue shopping</button>
+  </div></div>
+
+  <div class="overlay" id="adminOverlay"><div class="modal">
+    <div class="modalHead"><h2>Busan Beauty Admin</h2><button class="close" onclick="closeModal('adminOverlay')">×</button></div>
+    <div id="adminLogin"><div class="field"><label>Admin PIN</label><input id="adminPin" type="password" autocomplete="current-password"></div><button class="primary full" onclick="adminSignIn()">Sign in</button></div>
+    <div id="adminPanel" style="display:none">
+      <h3>Recent orders</h3><div id="adminOrders">Loading...</div>
+      <h3>Add a product</h3>
+      <div class="field"><label>Product name</label><input id="newName"></div>
+      <div class="row"><div class="field"><label>Category</label><input id="newCategory" placeholder="Skincare"></div><div class="field"><label>Price (৳)</label><input id="newPrice" type="number" min="1"></div></div>
+      <div class="field"><label>Image URL</label><input id="newImage" placeholder="https://..."></div>
+      <div class="field"><label>Description</label><input id="newDescription"></div>
+      <div class="field"><label>Stock quantity</label><input id="newStock" type="number" min="0" value="10"></div>
+      <button class="primary full" onclick="addProduct()">Add product</button>
+    </div>
+  </div></div>
+
+<script>
+  let products = [], cart = {}, activeCategory = 'All', adminPin = '';
+  const DELIVERY_FEE = 80, FREE_DELIVERY_AT = 2000;
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  google.script.run.withSuccessHandler(data => {
+    products = data.products || [];
+    renderCategories(); renderProducts();
+  }).withFailureHandler(showError).getStoreData();
+
+  function renderCategories(){
+    const cats = ['All', ...new Set(products.map(p => p.category).filter(Boolean))];
+    document.getElementById('categories').innerHTML = cats.map(c => `<button class="chip ${activeCategory===c?'active':''}" onclick="setCategory(${JSON.stringify(c)})">${escapeHtml(c)}</button>`).join('');
+  }
+  function setCategory(c){activeCategory=c;renderCategories();renderProducts()}
+  function renderProducts(){
+    const q = document.getElementById('search').value.toLowerCase().trim();
+    const list = products.filter(p => (activeCategory==='All'||p.category===activeCategory) && (String(p.name).toLowerCase().includes(q)||String(p.description||'').toLowerCase().includes(q)));
+    document.getElementById('productCount').textContent = list.length + ' items';
+    document.getElementById('products').innerHTML = list.length ? list.map(p => `
+      <article class="card"><div class="photo"><img src="${safeUrl(p.image)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none'"></div>
+      <div class="info"><div class="category">${escapeHtml(p.category)}</div><div class="name">${escapeHtml(p.name)}</div>
+      <div><span class="price">৳${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">৳${money(p.oldPrice)}</span>`:''}</div>
+      <button class="add" onclick="addToCart('${escapeAttr(p.id)}')">Add to cart</button></div></article>`).join('') : '<div class="empty" style="grid-column:1/-1">No products found.</div>';
+  }
+  function addToCart(id){cart[id]=(cart[id]||0)+1;updateCartCount();toast('Added to cart')}
+  function updateCartCount(){document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+  function cartItems(){return Object.entries(cart).map(([id,qty])=>{const p=products.find(x=>String(x.id)===String(id));return p?{...p,qty}:null}).filter(Boolean)}
+  function subtotal(){return cartItems().reduce((s,p)=>s+p.price*p.qty,0)}
+  function delivery(){return subtotal()>=FREE_DELIVERY_AT?0:DELIVERY_FEE}
+  function openCart(){
+    const items=cartItems();
+    document.getElementById('cartContents').innerHTML=items.length?items.map(p=>`<div class="cartLine"><div><b>${escapeHtml(p.name)}</b><br><small>৳${money(p.price)} each</small><div class="qty"><button onclick="changeQty('${escapeAttr(p.id)}',-1)">−</button> ${p.qty} <button onclick="changeQty('${escapeAttr(p.id)}',1)">+</button></div></div><b>৳${money(p.price*p.qty)}</b></div>`).join('')+`<div class="totals">Subtotal<strong>৳${money(subtotal())}</strong><br>Delivery<strong>৳${money(delivery())}</strong><br><b>Total</b><strong>৳${money(subtotal()+delivery())}</strong></div>`:'<div class="empty">Your cart is empty.</div>';
+    showModal('cartOverlay');
+  }
+  function changeQty(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];updateCartCount();openCart()}
+  function openCheckout(){
+    if(!cartItems().length){toast('Your cart is empty');return}
+    closeModal('cartOverlay');document.getElementById('checkoutSummary').innerHTML=`Subtotal <strong>৳${money(subtotal())}</strong><br>Delivery <strong>৳${money(delivery())}</strong><br><b>Total</b><strong>৳${money(subtotal()+delivery())}</strong>`;
+    showModal('checkoutOverlay');
+  }
+  function togglePaymentFields(){document.getElementById('mobilePaymentFields').style.display=document.getElementById('payment').value==='Cash on Delivery'?'none':'block'}
+  function placeOrder(e){
+    e.preventDefault();const form=new FormData(e.target);const data=Object.fromEntries(form.entries());
+    data.items=cartItems().map(p=>({id:p.id,qty:p.qty}));
+    const btn=document.getElementById('placeOrderBtn');btn.disabled=true;btn.textContent='Submitting...';
+    google.script.run.withSuccessHandler(res=>{
+      btn.disabled=false;btn.textContent='Place order';cart={};updateCartCount();closeModal('checkoutOverlay');
+      document.getElementById('successText').textContent=`Your order number is ${res.orderId}. Total: ৳${money(res.total)}. We will contact you to confirm delivery.`;
+      showModal('successOverlay');e.target.reset();togglePaymentFields();
+    }).withFailureHandler(err=>{btn.disabled=false;btn.textContent='Place order';showError(err)}).submitOrder(data);
+  }
+  function openAdmin(){showModal('adminOverlay')}
+  function adminSignIn(){
+    const pin=document.getElementById('adminPin').value;
+    google.script.run.withSuccessHandler(r=>{
+      if(!r.success){toast('Incorrect PIN');return}
+      adminPin=pin;document.getElementById('adminLogin').style.display='none';document.getElementById('adminPanel').style.display='block';loadOrders();
+    }).withFailureHandler(showError).adminLogin(pin);
+  }
+  function loadOrders(){
+    google.script.run.withSuccessHandler(rows=>{
+      document.getElementById('adminOrders').innerHTML=rows.length?rows.map(o=>`<div class="orderCard"><b>${escapeHtml(o['Order ID'])}</b> · ${escapeHtml(o['Customer Name'])}<br>${escapeHtml(o['Phone'])} · ৳${money(o['Total'])}<br><small>${escapeHtml(o['Address'])}</small><br><small>Payment: ${escapeHtml(o['Payment Method'])} ${escapeHtml(o['Transaction ID']||'')}</small><br><select class="statusSelect" onchange="updateStatus('${escapeAttr(o['Order ID'])}',this.value)">${['New','Confirmed','Processing','Shipped','Delivered','Cancelled'].map(s=>`<option ${o.Status===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join(''):'No orders yet.';
+    }).withFailureHandler(showError).adminGetOrders(adminPin);
+  }
+  function updateStatus(id,status){google.script.run.withSuccessHandler(()=>toast('Order updated')).withFailureHandler(showError).adminUpdateOrder(adminPin,id,status)}
+  function addProduct(){
+    const p={name:val('newName'),category:val('newCategory'),price:val('newPrice'),image:val('newImage'),description:val('newDescription'),stock:val('newStock')};
+    google.script.run.withSuccessHandler(()=>{toast('Product added');['newName','newCategory','newPrice','newImage','newDescription'].forEach(id=>document.getElementById(id).value='');google.script.run.withSuccessHandler(d=>{products=d.products;renderCategories();renderProducts()}).getStoreData()}).withFailureHandler(showError).adminAddProduct(adminPin,p);
+  }
+  function val(id){return document.getElementById(id).value}
+  function showModal(id){document.getElementById(id).style.display='flex'}
+  function closeModal(id){document.getElementById(id).style.display='none'}
+  function outsideClose(e,id){if(e.target.id===id)closeModal(id)}
+  function money(n){return Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:0})}
+  function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function escapeAttr(s){return String(s??'').replace(/[^a-zA-Z0-9_-]/g,'')}
+  function safeUrl(s){return /^https:\/\/[a-z0-9.-]+\//i.test(String(s||''))?String(s):''}
+  function toast(msg){const t=document.createElement('div');t.textContent=msg;t.style='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:11px 17px;border-radius:8px;z-index:30';document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+  function showError(err){alert(err&&err.message?err.message:String(err))}
+</script>
+</body>
+</html>
