@@ -13,7 +13,7 @@ This is a Google Apps Script + Google Sheets starter storefront.
 ## Setup
 1. Visit https://script.google.com/ and create a new project.
 2. Replace the default `Code.gs` with the supplied `Code.gs`.
-3. Click **+** > **HTML**, name it exactly `Index`, and paste `Index.html`.
+3. Click **+** > **HTML**, name it exactly `Index`, and paste `index.html`.
 4. Save the project.
 5. Select `setupStore` in the function dropdown and click Run. Approve the Google permissions.
 6. Open **Project Settings** > **Script Properties** > **Add script property**:
